@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 외부 서버로 아무것도 보내지 않도록 네트워크 연결을 모두 막습니다. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+  <title>열린소리 AAC · OpenVoice AAC — 오픈소스 보완대체의사소통 보드</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --border: #d8e0eb;
+      --text: #102033;
+      --text-muted: #4b5d73;
+      --primary: #1a66d1;
+      --primary-hover: #1452ab;
+      --primary-soft: #e7f0fe;
+      --danger: #d92d20;
+      --danger-hover: #b42318;
+      --danger-soft: #fef3f2;
+      --success: #0e7c47;
+      --success-soft: #ecfdf3;
+      --focus-ring: #2563eb;
+      --shadow-sm: 0 1px 2px rgba(16, 32, 51, 0.06);
+      --shadow-md: 0 4px 12px rgba(16, 32, 51, 0.08);
+      --radius: 14px;
+      --tile-min: 132px;
+      --tile-font: 1.05rem;
+      --tile-emoji: 2rem;
+
+      --cat-core: #2563eb;
+      --cat-medical: #dc2626;
+      --cat-daily: #0d9488;
+      --cat-feelings: #d97706;
+      --cat-social: #7c3aed;
+      --cat-custom: #4f46e5;
+    }
+
+    [data-theme="high-contrast"] {
+      --bg: #000000;
+      --surface: #121212;
+      --surface-alt: #1f1f1f;
+      --border: #facc15;
+      --text: #ffffff;
+      --text-muted: #e5e7eb;
+      --primary: #facc15;
+      --primary-hover: #eab308;
+      --primary-soft: #2e2a0a;
+      --danger: #ff4d4f;
+      --danger-hover: #ff7875;
+      --danger-soft: #3a0d0e;
+      --success: #4ade80;
+      --success-soft: #0b2e19;
+      --focus-ring: #facc15;
+      --shadow-sm: none;
+      --shadow-md: none;
+    }
+
+    [data-size="large"] {
+      --tile-min: 170px;
+      --tile-font: 1.25rem;
+      --tile-emoji: 2.6rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="high-contrast"] .brand-icon {
+      color: #000000;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    [data-theme="high-contrast"] .btn-primary {
+      color: #000000;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-icon {
+      padding: 0 10px;
+      min-width: 40px;
+    }
+
+    .btn-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Sentence Composer */
+    .composer {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer-display {
+      min-height: 62px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .chip-x {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-left: 2px;
+    }
+
+    .composer-input {
+      flex: 1 1 180px;
+      min-width: 140px;
+      border: none;
+      background: transparent;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      outline: none;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .composer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .composer-left, .composer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .speak-btn {
+      min-height: 46px;
+      padding: 0 22px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    /* Controls Strip */
+    .controls-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="high-contrast"] .tab-btn.active {
+      color: #000000;
+    }
+
+    .quick-options {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .toggle-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .rate-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rate-wrap input[type="range"] {
+      width: 82px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tile Grid */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--tile-min), 1fr));
+      gap: 12px;
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      min-height: 112px;
+      padding: 14px 10px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-top-width: 5px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .tile:hover {
+      box-shadow: var(--shadow-md);
+      background: var(--surface-alt);
+    }
+
+    .tile:active {
+      transform: scale(0.96);
+    }
+
+    .tile.speaking {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: scale(0.98);
+    }
+
+    .tile-emoji {
+      font-size: var(--tile-emoji);
+      line-height: 1;
+    }
+
+    .tile-label {
+      font-size: var(--tile-font);
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .tile-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .tile-add {
+      border-style: dashed;
+      border-top-width: 2px;
+      color: var(--primary);
+      background: transparent;
+    }
+
+    .tile-add:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Recent History */
+    .history-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .history-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .history-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .history-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 2px 4px;
+    }
+
+    /* Modals & Fullscreen Display */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 30, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .form-field input, .form-field select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Fullscreen Big Text */
+    .big-screen {
+      position: fixed;
+      inset: 0;
+      background: #0a1426;
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      z-index: 120;
+      gap: 24px;
+    }
+
+    .big-screen.open {
+      display: flex;
+    }
+
+    .big-screen.emergency {
+      background: #b42318;
+      animation: pulseBg 1.2s infinite alternate;
+    }
+
+    @keyframes pulseBg {
+      from { background: #b42318; }
+      to { background: #7a120b; }
+    }
+
+    .big-screen-text {
+      font-size: clamp(2.1rem, 7vw, 4.6rem);
+      font-weight: 900;
+      line-height: 1.25;
+      max-width: 900px;
+      word-break: keep-all;
+    }
+
+    .big-screen-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #102033;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 150;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    [data-theme="high-contrast"] .toast {
+      background: #facc15;
+      color: #000000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 10px 10px 24px;
+      }
+      .tile-grid {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 9px;
+      }
+      [data-size="large"] .tile-grid {
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      }
+      .tile {
+        min-height: 98px;
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="brandTitle">열린소리 AAC</div>
+          <div class="brand-sub" id="brandSub">100% 오프라인 오픈소스 보완대체의사소통 보드 (MIT)</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-danger" id="btnSos">
+          <span aria-hidden="true">🚨</span>
+          <span id="lblSos">긴급 도움</span>
+        </button>
+        <button type="button" class="btn" id="btnLang" title="Switch Language">EN / 한국어</button>
+        <button type="button" class="btn" id="btnContrast" aria-pressed="false">
+          <span aria-hidden="true">◐</span>
+          <span id="lblContrast">고대비</span>
+        </button>
+        <button type="button" class="btn" id="btnSize" aria-pressed="false">
+          <span aria-hidden="true">🔍</span>
+          <span id="lblSize">큰 카드</span>
+        </button>
+        <button type="button" class="btn" id="btnAddTile">
+          <span aria-hidden="true">＋</span>
+          <span id="lblAddTile">카드 추가</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sentence Composer -->
+    <section class="composer" aria-label="문장 조합 및 음성 출력">
+      <div class="composer-display" id="composerDisplay">
+        <div id="chipContainer" style="display:contents;"></div>
+        <input
+          type="text"
+          id="customInput"
+          class="composer-input"
+          placeholder="카드를 누르거나 직접 문장을 입력하세요..."
+          aria-label="직접 입력"
+        />
+      </div>
+      <div class="composer-controls">
+        <div class="composer-left">
+          <button type="button" class="btn btn-primary speak-btn" id="btnSpeak">
+            <span aria-hidden="true">🔊</span>
+            <span id="lblSpeak">말하기</span>
+          </button>
+          <button type="button" class="btn" id="btnBigScreen">
+            <span aria-hidden="true">🖥️</span>
+            <span id="lblBigScreen">큰 화면</span>
+          </button>
+          <button type="button" class="btn" id="btnCopy">
+            <span aria-hidden="true">📋</span>
+            <span id="lblCopy">복사</span>
+          </button>
+        </div>
+        <div class="composer-right">
+          <button type="button" class="btn" id="btnBackspace">
+            <span aria-hidden="true">⌫</span>
+            <span id="lblBackspace">한 칸 지우기</span>
+          </button>
+          <button type="button" class="btn" id="btnClear">
+            <span aria-hidden="true">🗑️</span>
+            <span id="lblClear">비우기</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Tabs & Speech Options -->
+    <div class="controls-strip">
+      <nav class="tabs" id="categoryTabs" role="tablist" aria-label="어휘 카테고리"></nav>
+      <div class="quick-options">
+        <label class="toggle-label">
+          <input type="checkbox" id="chkAutoSpeak" checked />
+          <span id="lblAutoSpeak">누르면 바로 읽기</span>
+        </label>
+        <label class="rate-wrap">
+          <span id="lblRate">속도</span>
+          <input type="range" id="rateSlider" min="0.6" max="1.4" step="0.1" value="1.0" />
+          <span id="rateValue">1.0x</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- AAC Tile Grid -->
+    <main class="tile-grid" id="tileGrid" role="tabpanel" aria-labelledby="tab-core"></main>
+
+    <!-- Recent History -->
+    <section class="history-bar" aria-label="최근 말한 문장">
+      <span class="history-title" id="lblHistory">최근 문장</span>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span id="footerNote">개인정보 수집 없음 · 모든 데이터는 기기 내부에만 저장됩니다.</span>
+      <div class="footer-links">
+        <button type="button" class="link-btn" id="btnExport">보드 내보내기 (JSON)</button>
+        <button type="button" class="link-btn" id="btnImportTrigger">보드 가져오기</button>
+        <input type="file" id="fileImport" accept="application/json,.json" class="sr-only" />
+        <button type="button" class="link-btn" id="btnReset">초기화</button>
+        <button type="button" class="link-btn" id="btnAbout">오픈소스 정보 (MIT)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add Tile Modal -->
+  <div class="overlay" id="modalAdd" role="dialog" aria-modal="true" aria-labelledby="modalAddTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalAddTitle">새 의사소통 카드 추가</h2>
+        <button type="button" class="btn btn-icon" data-close-modal="modalAdd" aria-label="닫기">✕</button>
+      </div>
+      <form id="formAddTile" class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-field">
+          <label for="inputEmoji" id="lblFieldEmoji">아이콘 (이모지)</label>
+          <input type="text" id="inputEmoji" value="⭐" maxlength="16" autocomplete="off" required />
+        </div>
+        <div class="form-field">
+          <label for="inputKo" id="lblFieldKo">한국어 표현</label>
+          <input type="text" id="inputKo" placeholder="예: 산책하고 싶어요" maxlength="80" required />
+        </div>
+        <div class="form-field">
+          <label for="inputEn" id="lblFieldEn">영어 표현 (선택)</label>
+          <input type="text" id="inputEn" placeholder="e.g., I want to go for a walk" maxlength="80" />
+        </div>
+        <div class="form-field">
+          <label for="inputCat" id="lblFieldCat">카테고리</label>
+          <select id="inputCat"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="modalAdd" id="lblCancelAdd">취소</button>
+          <button type="submit" class="btn btn-primary" id="lblSaveAdd">추가하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div class="overlay" id="modalReset" role="dialog" aria-modal="true" aria-labelledby="modalResetTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalResetTitle">보드 초기화</h2>
+        <button type="button" class="btn btn-icon" data-close-modal="modalReset" aria-label="닫기">✕</button>
+      </div>
+      <p id="modalResetDesc">직접 추가한 카드와 최근 문장 기록을 모두 지우고 기본 보드로 되돌릴까요?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close-modal="modalReset" id="lblCancelReset">취소</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Open-Source Modal -->
+  <div class="overlay" id="modalAbout" role="dialog" aria-modal="true" aria-labelledby="modalAboutTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalAboutTitle">열린소리 AAC · OpenVoice AAC</h2>
+        <button type="button" class="btn btn-icon" data-close-modal="modalAbout" aria-label="닫기">✕</button>
+      </div>
+      <p id="aboutText1">
+        열린소리 AAC는 언어 장애, 뇌졸중 회복, 루게릭병(ALS), 자폐 스펙트럼, 또는 일시적인 병원 치료로 말하기 어려운 분들이 비용 부담 없이 즉시 사용할 수 있도록 만든 오픈소스 보완대체의사소통(AAC) 도구입니다.
+      </p>
+      <p id="aboutText2">
+        외부 서버나 인터넷 연결 없이 단일 HTML 파일로 동작하며, MIT 라이선스로 누구나 자유롭게 수정·번역·배포할 수 있습니다. JSON 내보내기/가져오기 기능으로 언어치료사나 보호자가 맞춤형 어휘 보드를 커뮤니티와 공유할 수 있습니다.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close-modal="modalAbout" id="lblCloseAbout">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Big Display / Emergency Screen -->
+  <div class="big-screen" id="bigScreen" role="dialog" aria-modal="true" aria-labelledby="bigScreenText">
+    <div class="big-screen-text" id="bigScreenText"></div>
+    <div class="big-screen-actions">
+      <button type="button" class="btn btn-primary speak-btn" id="btnBigSpeak">🔊 다시 읽기</button>
+      <button type="button" class="btn" id="btnBigClose" style="background:#ffffff;color:#102033;border-color:#ffffff;">✕ 닫기</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script id="openvoice-core">
+    // 화면과 상관없는 순수 함수들입니다. tests/ 에서 Node로 바로 시험합니다.
+    (function (root) {
+      const APP_VERSION = '1.1.0';
+      const MAX_LABEL = 80;
+      const MAX_CUSTOM_TILES = 500;
+      const MAX_HISTORY = 8;
+      const MAX_HISTORY_TEXT = 300;
+      const CATEGORY_IDS = ['core', 'medical', 'daily', 'feelings', 'social', 'custom'];
+
+      function cleanText(value, max) {
+        if (typeof value !== 'string') return '';
+        // 제어 문자를 지우고 공백을 정리합니다.
+        const text = value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+        return Array.from(text).slice(0, max).join('');
+      }
+
+      function firstGrapheme(value) {
+        const text = cleanText(value, 32);
+        if (!text) return '';
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+          const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+          for (const part of seg.segment(text)) return part.segment;
+        }
+        return Array.from(text)[0];
+      }
+
+      let idCounter = 0;
+      function newId(prefix) {
+        idCounter += 1;
+        return `${prefix}_${Date.now().toString(36)}_${idCounter}`;
+      }
+
+      function sanitizeTile(item, prefix) {
+        if (!item || typeof item !== 'object') return null;
+        const ko = cleanText(item.ko, MAX_LABEL);
+        const en = cleanText(item.en, MAX_LABEL);
+        if (!ko && !en) return null;
+        const keepId = typeof item.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(item.id) && prefix === null;
+        return {
+          id: keepId ? item.id : newId(prefix || 'u'),
+          cat: CATEGORY_IDS.includes(item.cat) ? item.cat : 'custom',
+          emoji: firstGrapheme(item.emoji) || '⭐',
+          ko: ko || en,
+          en: en || ko
+        };
+      }
+
+      function tileKey(tile) {
+        return `${tile.cat}\u0000${tile.ko}\u0000${tile.en}`;
+      }
+
+      // 저장된 카드 목록을 검사합니다(id 유지).
+      function sanitizeStoredTiles(list) {
+        if (!Array.isArray(list)) return [];
+        const out = [];
+        const seenIds = new Set();
+        for (const item of list) {
+          const tile = sanitizeTile(item, null);
+          if (!tile || seenIds.has(tile.id)) continue;
+          seenIds.add(tile.id);
+          out.push(tile);
+          if (out.length >= MAX_CUSTOM_TILES) break;
+        }
+        return out;
+      }
+
+      // 가져온 JSON을 기존 카드와 합칩니다. 같은 카드는 한 번만 넣습니다.
+      function mergeImportedTiles(existing, parsed) {
+        const list = Array.isArray(parsed) ? parsed : (parsed && parsed.customTiles);
+        if (!Array.isArray(list)) throw new Error('Invalid board file');
+        const seen = new Set(existing.map(tileKey));
+        const merged = existing.slice();
+        let added = 0;
+        let skipped = 0;
+        for (const item of list) {
+          const tile = sanitizeTile(item, 'imp');
+          if (!tile || seen.has(tileKey(tile))) { skipped += 1; continue; }
+          if (merged.length >= MAX_CUSTOM_TILES) { skipped += 1; continue; }
+          seen.add(tileKey(tile));
+          merged.push(tile);
+          added += 1;
+        }
+        return { tiles: merged, added, skipped };
+      }
+
+      function sanitizeHistory(list) {
+        if (!Array.isArray(list)) return [];
+        const out = [];
+        for (const item of list) {
+          const text = cleanText(item, MAX_HISTORY_TEXT);
+          if (text && !out.includes(text)) out.push(text);
+          if (out.length >= MAX_HISTORY) break;
+        }
+        return out;
+      }
+
+      function clampRate(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 1.0;
+        return Math.round(Math.min(1.4, Math.max(0.6, n)) * 10) / 10;
+      }
+
+      root.OpenVoiceCore = {
+        APP_VERSION, MAX_LABEL, MAX_CUSTOM_TILES, MAX_HISTORY, CATEGORY_IDS,
+        cleanText, firstGrapheme, sanitizeTile, sanitizeStoredTiles, mergeImportedTiles, sanitizeHistory, clampRate
+      };
+    })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'openvoice_aac_v1';
+      const Core = window.OpenVoiceCore;
+
+      const CATEGORIES = [
+        { id: 'core', ko: '핵심', en: 'Core', color: 'var(--cat-core)', icon: '💬' },
+        { id: 'medical', ko: '건강·의료', en: 'Medical', color: 'var(--cat-medical)', icon: '🏥' },
+        { id: 'daily', ko: '일상·요청', en: 'Daily', color: 'var(--cat-daily)', icon: '🏠' },
+        { id: 'feelings', ko: '감정·상태', en: 'Feelings', color: 'var(--cat-feelings)', icon: '💛' },
+        { id: 'social', ko: '인사·소통', en: 'Social', color: 'var(--cat-social)', icon: '🤝' },
+        { id: 'custom', ko: '내 카드', en: 'My Tiles', color: 'var(--cat-custom)', icon: '⭐' }
+      ];
+
+      const DEFAULT_TILES = [
+        // Core
+        { id: 'c1', cat: 'core', emoji: '👍', ko: '네', en: 'Yes' },
+        { id: 'c2', cat: 'core', emoji: '👎', ko: '아니요', en: 'No' },
+        { id: 'c3', cat: 'core', emoji: '🙏', ko: '감사합니다', en: 'Thank you' },
+        { id: 'c4', cat: 'core', emoji: '🙇', ko: '죄송합니다', en: 'I am sorry' },
+        { id: 'c5', cat: 'core', emoji: '🆘', ko: '도와주세요', en: 'Please help me' },
+        { id: 'c6', cat: 'core', emoji: '✋', ko: '잠시만요', en: 'Wait a moment' },
+        { id: 'c7', cat: 'core', emoji: '✅', ko: '좋아요', en: 'I like it' },
+        { id: 'c8', cat: 'core', emoji: '❌', ko: '싫어요', en: 'I do not want that' },
+        { id: 'c9', cat: 'core', emoji: '🤔', ko: '잘 모르겠어요', en: 'I am not sure' },
+        { id: 'c10', cat: 'core', emoji: '🔁', ko: '다시 말씀해 주세요', en: 'Please say that again' },
+
+        // Medical
+        { id: 'm1', cat: 'medical', emoji: '🤕', ko: '아파요', en: 'I am in pain' },
+        { id: 'm2', cat: 'medical', emoji: '😮‍💨', ko: '숨쉬기 힘들어요', en: 'Hard to breathe' },
+        { id: 'm3', cat: 'medical', emoji: '😵', ko: '어지러워요', en: 'I feel dizzy' },
+        { id: 'm4', cat: 'medical', emoji: '💊', ko: '약이 필요해요', en: 'I need medicine' },
+        { id: 'm5', cat: 'medical', emoji: '💧', ko: '물 주세요', en: 'Water please' },
+        { id: 'm6', cat: 'medical', emoji: '🚻', ko: '화장실 가고 싶어요', en: 'I need the restroom' },
+        { id: 'm7', cat: 'medical', emoji: '🥶', ko: '추워요', en: 'I am cold' },
+        { id: 'm8', cat: 'medical', emoji: '🥵', ko: '더워요', en: 'I am hot' },
+        { id: 'm9', cat: 'medical', emoji: '👩‍⚕️', ko: '의료진을 불러주세요', en: 'Call a doctor or nurse' },
+        { id: 'm10', cat: 'medical', emoji: '👌', ko: '괜찮아요', en: 'I am okay' },
+
+        // Daily
+        { id: 'd1', cat: 'daily', emoji: '🍽️', ko: '배고파요', en: 'I am hungry' },
+        { id: 'd2', cat: 'daily', emoji: '🥤', ko: '목말라요', en: 'I am thirsty' },
+        { id: 'd3', cat: 'daily', emoji: '🛋️', ko: '쉬고 싶어요', en: 'I want to rest' },
+        { id: 'd4', cat: 'daily', emoji: '😴', ko: '자고 싶어요', en: 'I want to sleep' },
+        { id: 'd5', cat: 'daily', emoji: '🪑', ko: '앉고 싶어요', en: 'I want to sit up' },
+        { id: 'd6', cat: 'daily', emoji: '💡', ko: '불 켜주세요', en: 'Turn on the light' },
+        { id: 'd7', cat: 'daily', emoji: '🌙', ko: '불 꺼주세요', en: 'Turn off the light' },
+        { id: 'd8', cat: 'daily', emoji: '🪟', ko: '창문 열어주세요', en: 'Open the window' },
+        { id: 'd9', cat: 'daily', emoji: '📱', ko: '가족에게 연락해 주세요', en: 'Please call my family' },
+        { id: 'd10', cat: 'daily', emoji: '🎵', ko: '음악 틀어주세요', en: 'Play some music' },
+
+        // Feelings
+        { id: 'f1', cat: 'feelings', emoji: '😊', ko: '행복해요', en: 'I feel happy' },
+        { id: 'f2', cat: 'feelings', emoji: '😢', ko: '슬퍼요', en: 'I feel sad' },
+        { id: 'f3', cat: 'feelings', emoji: '😟', ko: '불안해요', en: 'I feel anxious' },
+        { id: 'f4', cat: 'feelings', emoji: '😠', ko: '화나요', en: 'I feel angry' },
+        { id: 'f5', cat: 'feelings', emoji: '🥱', ko: '피곤해요', en: 'I feel tired' },
+        { id: 'f6', cat: 'feelings', emoji: '😌', ko: '편안해요', en: 'I feel comfortable' },
+        { id: 'f7', cat: 'feelings', emoji: '❤️', ko: '사랑해요', en: 'I love you' },
+        { id: 'f8', cat: 'feelings', emoji: '🥹', ko: '고마워요', en: 'I appreciate you' },
+
+        // Social
+        { id: 's1', cat: 'social', emoji: '👋', ko: '안녕하세요', en: 'Hello' },
+        { id: 's2', cat: 'social', emoji: '😊', ko: '반갑습니다', en: 'Nice to meet you' },
+        { id: 's3', cat: 'social', emoji: '🐢', ko: '천천히 말씀해 주세요', en: 'Please speak slowly' },
+        { id: 's4', cat: 'social', emoji: '✍️', ko: '글로 써주세요', en: 'Please write it down' },
+        { id: 's5', cat: 'social', emoji: '💡', ko: '이해했어요', en: 'I understand' },
+        { id: 's6', cat: 'social', emoji: '❓', ko: '이해하지 못했어요', en: 'I do not understand' },
+        { id: 's7', cat: 'social', emoji: '🙋', ko: '질문이 있어요', en: 'I have a question' },
+        { id: 's8', cat: 'social', emoji: '👋', ko: '안녕히 가세요', en: 'Goodbye' }
+      ];
+
+      const UI_TEXT = {
+        ko: {
+          brandTitle: '열린소리 AAC',
+          brandSub: '100% 오프라인 오픈소스 보완대체의사소통 보드 (MIT)',
+          sos: '긴급 도움',
+          sosMsg: '긴급 도움이 필요합니다! 지금 바로 와주세요.',
+          contrast: '고대비',
+          size: '큰 카드',
+          addTile: '카드 추가',
+          placeholder: '카드를 누르거나 직접 문장을 입력하세요...',
+          speak: '말하기',
+          bigScreen: '큰 화면',
+          copy: '복사',
+          backspace: '지우기',
+          clear: '비우기',
+          autoSpeak: '누르면 바로 읽기',
+          rate: '속도',
+          history: '최근 문장',
+          historyEmpty: '아직 말한 문장이 없습니다.',
+          footerNote: '개인정보 수집 없음 · 모든 데이터는 기기 내부에만 저장됩니다.',
+          exportBtn: '보드 내보내기 (JSON)',
+          importBtn: '보드 가져오기',
+          resetBtn: '초기화',
+          aboutBtn: '오픈소스 정보 (MIT)',
+          addCardTile: '새 카드 만들기',
+          modalAddTitle: '새 의사소통 카드 추가',
+          fieldEmoji: '아이콘 (이모지)',
+          fieldKo: '한국어 표현',
+          fieldEn: '영어 표현 (선택)',
+          fieldCat: '카테고리',
+          cancel: '취소',
+          save: '추가하기',
+          resetTitle: '보드 초기화',
+          resetDesc: '직접 추가한 카드와 최근 문장 기록을 모두 지우고 기본 보드로 되돌릴까요?',
+          confirmReset: '초기화',
+          aboutTitle: '열린소리 AAC · OpenVoice AAC',
+          aboutText1: '열린소리 AAC는 언어 장애, 뇌졸중 회복, 루게릭병(ALS), 자폐 스펙트럼, 또는 병원 치료로 말하기 어려운 분들이 비용 부담 없이 즉시 사용할 수 있도록 만든 오픈소스 보완대체의사소통(AAC) 도구입니다.',
+          aboutText2: '외부 서버나 인터넷 연결 없이 단일 HTML 파일로 동작하며, MIT 라이선스로 누구나 자유롭게 수정·번역·배포할 수 있습니다. JSON 내보내기/가져오기 기능으로 언어치료사나 보호자가 맞춤형 어휘 보드를 공유할 수 있습니다.',
+          close: '확인',
+          bigSpeak: '🔊 다시 읽기',
+          bigClose: '✕ 닫기',
+          toastEmpty: '먼저 카드를 누르거나 문장을 입력해 주세요.',
+          toastCopied: '문장을 클립보드에 복사했습니다.',
+          toastNoTts: '이 브라우저에서는 음성 합성이 제한됩니다. 큰 화면 기능을 사용해 보세요.',
+          toastAdded: '새 카드를 추가했습니다.',
+          toastDeleted: '카드를 삭제했습니다.',
+          toastExported: 'AAC 보드를 JSON 파일로 내보냈습니다.',
+          toastImported: 'AAC 보드를 성공적으로 불러왔습니다.',
+          toastImportErr: '올바른 AAC 보드 JSON 파일이 아닙니다.',
+          toastImportedCount: '카드 {added}개를 불러왔습니다. (중복·잘못된 항목 {skipped}개 건너뜀)',
+          toastTooMany: '카드는 최대 {max}개까지 만들 수 있습니다.',
+          toastStorageErr: '이 브라우저에 저장하지 못했습니다. 저장 공간이나 개인정보 보호 모드를 확인해 주세요.',
+          confirmDelete: '"{label}" 카드를 삭제할까요?',
+          deleteTile: '카드 삭제',
+          toastReset: '기본 보드로 초기화했습니다.'
+        },
+        en: {
+          brandTitle: 'OpenVoice AAC',
+          brandSub: '100% Offline Open-Source AAC Board (MIT)',
+          sos: 'Emergency',
+          sosMsg: 'I need urgent help! Please come immediately.',
+          contrast: 'High Contrast',
+          size: 'Large Tiles',
+          addTile: 'Add Tile',
+          placeholder: 'Tap tiles or type a message...',
+          speak: 'Speak',
+          bigScreen: 'Big Screen',
+          copy: 'Copy',
+          backspace: 'Delete',
+          clear: 'Clear',
+          autoSpeak: 'Speak on tap',
+          rate: 'Speed',
+          history: 'Recent',
+          historyEmpty: 'No spoken phrases yet.',
+          footerNote: 'Zero tracking · All data stays locally on your device.',
+          exportBtn: 'Export Board (JSON)',
+          importBtn: 'Import Board',
+          resetBtn: 'Reset',
+          aboutBtn: 'Open-Source Info (MIT)',
+          addCardTile: 'Create New Tile',
+          modalAddTitle: 'Add Custom AAC Tile',
+          fieldEmoji: 'Icon (Emoji)',
+          fieldKo: 'Korean Phrase',
+          fieldEn: 'English Phrase (Optional)',
+          fieldCat: 'Category',
+          cancel: 'Cancel',
+          save: 'Add Tile',
+          resetTitle: 'Reset Board',
+          resetDesc: 'Remove all custom tiles and recent history and restore default tiles?',
+          confirmReset: 'Reset',
+          aboutTitle: 'OpenVoice AAC · 열린소리 AAC',
+          aboutText1: 'OpenVoice AAC is a free, open-source Augmentative and Alternative Communication (AAC) board built for people with speech impairments, stroke recovery, ALS, autism, or temporary medical intubation.',
+          aboutText2: 'It runs 100% offline in a single HTML file with zero tracking, licensed under MIT so anyone can customize, translate, or share custom vocabulary boards via JSON.',
+          close: 'Close',
+          bigSpeak: '🔊 Speak Again',
+          bigClose: '✕ Close',
+          toastEmpty: 'Tap a tile or type a message first.',
+          toastCopied: 'Copied message to clipboard.',
+          toastNoTts: 'Speech synthesis is limited in this browser. Try Big Screen mode.',
+          toastAdded: 'New tile added.',
+          toastDeleted: 'Tile removed.',
+          toastExported: 'Exported AAC board as JSON.',
+          toastImported: 'Imported AAC board successfully.',
+          toastImportErr: 'Invalid AAC board JSON file.',
+          toastImportedCount: 'Imported {added} tiles ({skipped} duplicates or invalid items skipped).',
+          toastTooMany: 'You can create up to {max} custom tiles.',
+          toastStorageErr: 'Could not save in this browser. Check storage space or private browsing mode.',
+          confirmDelete: 'Delete the "{label}" tile?',
+          deleteTile: 'Delete tile',
+          toastReset: 'Restored default board.'
+        }
+      };
+
+      let state = {
+        lang: 'ko',
+        activeCat: 'core',
+        highContrast: false,
+        largeTiles: false,
+        autoSpeak: true,
+        rate: 1.0,
+        sentenceChips: [],
+        customTiles: [],
+        history: []
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            state.lang = saved.lang === 'en' ? 'en' : 'ko';
+            state.highContrast = Boolean(saved.highContrast);
+            state.largeTiles = Boolean(saved.largeTiles);
+            state.autoSpeak = saved.autoSpeak !== false;
+            state.rate = Core.clampRate(saved.rate);
+            state.customTiles = Core.sanitizeStoredTiles(saved.customTiles);
+            state.history = Core.sanitizeHistory(saved.history);
+          }
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            lang: state.lang,
+            highContrast: state.highContrast,
+            largeTiles: state.largeTiles,
+            autoSpeak: state.autoSpeak,
+            rate: state.rate,
+            customTiles: state.customTiles,
+            history: state.history.slice(0, Core.MAX_HISTORY)
+          }));
+          return true;
+        } catch (e) {
+          if (typeof showToast === 'function' && el && el.toast) showToast(t('toastStorageErr'));
+          return false;
+        }
+      }
+
+      const el = {
+        brandTitle: document.getElementById('brandTitle'),
+        brandSub: document.getElementById('brandSub'),
+        btnSos: document.getElementById('btnSos'),
+        lblSos: document.getElementById('lblSos'),
+        btnLang: document.getElementById('btnLang'),
+        btnContrast: document.getElementById('btnContrast'),
+        lblContrast: document.getElementById('lblContrast'),
+        btnSize: document.getElementById('btnSize'),
+        lblSize: document.getElementById('lblSize'),
+        btnAddTile: document.getElementById('btnAddTile'),
+        lblAddTile: document.getElementById('lblAddTile'),
+        chipContainer: document.getElementById('chipContainer'),
+        customInput: document.getElementById('customInput'),
+        btnSpeak: document.getElementById('btnSpeak'),
+        lblSpeak: document.getElementById('lblSpeak'),
+        btnBigScreen: document.getElementById('btnBigScreen'),
+        lblBigScreen: document.getElementById('lblBigScreen'),
+        btnCopy: document.getElementById('btnCopy'),
+        lblCopy: document.getElementById('lblCopy'),
+        btnBackspace: document.getElementById('btnBackspace'),
+        lblBackspace: document.getElementById('lblBackspace'),
+        btnClear: document.getElementById('btnClear'),
+        lblClear: document.getElementById('lblClear'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        chkAutoSpeak: document.getElementById('chkAutoSpeak'),
+        lblAutoSpeak: document.getElementById('lblAutoSpeak'),
+        lblRate: document.getElementById('lblRate'),
+        rateSlider: document.getElementById('rateSlider'),
+        rateValue: document.getElementById('rateValue'),
+        tileGrid: document.getElementById('tileGrid'),
+        lblHistory: document.getElementById('lblHistory'),
+        historyList: document.getElementById('historyList'),
+        footerNote: document.getElementById('footerNote'),
+        btnExport: document.getElementById('btnExport'),
+        btnImportTrigger: document.getElementById('btnImportTrigger'),
+        fileImport: document.getElementById('fileImport'),
+        btnReset: document.getElementById('btnReset'),
+        btnAbout: document.getElementById('btnAbout'),
+        modalAdd: document.getElementById('modalAdd'),
+        modalAddTitle: document.getElementById('modalAddTitle'),
+        formAddTile: document.getElementById('formAddTile'),
+        inputEmoji: document.getElementById('inputEmoji'),
+        inputKo: document.getElementById('inputKo'),
+        inputEn: document.getElementById('inputEn'),
+        inputCat: document.getElementById('inputCat'),
+        lblFieldEmoji: document.getElementById('lblFieldEmoji'),
+        lblFieldKo: document.getElementById('lblFieldKo'),
+        lblFieldEn: document.getElementById('lblFieldEn'),
+        lblFieldCat: document.getElementById('lblFieldCat'),
+        lblCancelAdd: document.getElementById('lblCancelAdd'),
+        lblSaveAdd: document.getElementById('lblSaveAdd'),
+        modalReset: document.getElementById('modalReset'),
+        modalResetTitle: document.getElementById('modalResetTitle'),
+        modalResetDesc: document.getElementById('modalResetDesc'),
+        lblCancelReset: document.getElementById('lblCancelReset'),
+        btnConfirmReset: document.getElementById('btnConfirmReset'),
+        modalAbout: document.getElementById('modalAbout'),
+        modalAboutTitle: document.getElementById('modalAboutTitle'),
+        aboutText1: document.getElementById('aboutText1'),
+        aboutText2: document.getElementById('aboutText2'),
+        lblCloseAbout: document.getElementById('lblCloseAbout'),
+        bigScreen: document.getElementById('bigScreen'),
+        bigScreenText: document.getElementById('bigScreenText'),
+        btnBigSpeak: document.getElementById('btnBigSpeak'),
+        btnBigClose: document.getElementById('btnBigClose'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+      }
+
+      function t(key, vars) {
+        let text = UI_TEXT[state.lang][key] || UI_TEXT.ko[key] || key;
+        if (vars) {
+          Object.keys(vars).forEach(name => { text = text.split(`{${name}}`).join(String(vars[name])); });
+        }
+        return text;
+      }
+
+      function getTileLabel(tile) {
+        if (state.lang === 'en') {
+          return (tile.en && tile.en.trim()) ? tile.en : tile.ko;
+        }
+        return (tile.ko && tile.ko.trim()) ? tile.ko : tile.en;
+      }
+
+      function getAllTiles() {
+        return [...DEFAULT_TILES, ...state.customTiles];
+      }
+
+      function getCurrentSentence() {
+        const chipText = state.sentenceChips.map(c => getTileLabel(c)).join(' ');
+        const typed = el.customInput.value.trim();
+        return [chipText, typed].filter(Boolean).join(' ').trim();
+      }
+
+      function speakText(text) {
+        if (!text) {
+          showToast(t('toastEmpty'));
+          return;
+        }
+        if (!('speechSynthesis' in window)) {
+          showToast(t('toastNoTts'));
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = state.lang === 'en' ? 'en-US' : 'ko-KR';
+          utter.rate = state.rate;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const prefix = state.lang === 'en' ? 'en' : 'ko';
+          const matched = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+          if (matched) utter.voice = matched;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          showToast(t('toastNoTts'));
+        }
+      }
+
+      function pushHistory(text) {
+        if (!text) return;
+        state.history = [text, ...state.history.filter(h => h !== text)].slice(0, 8);
+        saveState();
+        renderHistory();
+      }
+
+      function applyThemeAndSize() {
+        document.documentElement.lang = state.lang;
+        if (state.highContrast) {
+          document.documentElement.setAttribute('data-theme', 'high-contrast');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        if (state.largeTiles) {
+          document.documentElement.setAttribute('data-size', 'large');
+        } else {
+          document.documentElement.removeAttribute('data-size');
+        }
+        el.btnContrast.setAttribute('aria-pressed', String(state.highContrast));
+        el.btnContrast.classList.toggle('btn-active', state.highContrast);
+        el.btnSize.setAttribute('aria-pressed', String(state.largeTiles));
+        el.btnSize.classList.toggle('btn-active', state.largeTiles);
+        el.chkAutoSpeak.checked = state.autoSpeak;
+        el.rateSlider.value = String(state.rate);
+        el.rateValue.textContent = state.rate.toFixed(1) + 'x';
+      }
+
+      function renderStaticText() {
+        el.brandTitle.textContent = t('brandTitle');
+        el.brandSub.textContent = t('brandSub');
+        el.lblSos.textContent = t('sos');
+        el.lblContrast.textContent = t('contrast');
+        el.lblSize.textContent = t('size');
+        el.lblAddTile.textContent = t('addTile');
+        el.customInput.placeholder = t('placeholder');
+        el.lblSpeak.textContent = t('speak');
+        el.lblBigScreen.textContent = t('bigScreen');
+        el.lblCopy.textContent = t('copy');
+        el.lblBackspace.textContent = t('backspace');
+        el.lblClear.textContent = t('clear');
+        el.lblAutoSpeak.textContent = t('autoSpeak');
+        el.lblRate.textContent = t('rate');
+        el.lblHistory.textContent = t('history');
+        el.footerNote.textContent = t('footerNote');
+        el.btnExport.textContent = t('exportBtn');
+        el.btnImportTrigger.textContent = t('importBtn');
+        el.btnReset.textContent = t('resetBtn');
+        el.btnAbout.textContent = t('aboutBtn');
+        el.modalAddTitle.textContent = t('modalAddTitle');
+        el.lblFieldEmoji.textContent = t('fieldEmoji');
+        el.lblFieldKo.textContent = t('fieldKo');
+        el.lblFieldEn.textContent = t('fieldEn');
+        el.lblFieldCat.textContent = t('fieldCat');
+        el.lblCancelAdd.textContent = t('cancel');
+        el.lblSaveAdd.textContent = t('save');
+        el.modalResetTitle.textContent = t('resetTitle');
+        el.modalResetDesc.textContent = t('resetDesc');
+        el.lblCancelReset.textContent = t('cancel');
+        el.btnConfirmReset.textContent = t('confirmReset');
+        el.modalAboutTitle.textContent = t('aboutTitle');
+        el.aboutText1.textContent = t('aboutText1');
+        el.aboutText2.textContent = t('aboutText2');
+        el.lblCloseAbout.textContent = t('close');
+        el.btnBigSpeak.textContent = t('bigSpeak');
+        el.btnBigClose.textContent = t('bigClose');
+
+        // Populate category select in modal
+        el.inputCat.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = `${cat.icon} ${state.lang === 'en' ? cat.en : cat.ko}`;
+          if (cat.id === 'custom') opt.selected = true;
+          el.inputCat.appendChild(opt);
+        });
+      }
+
+      function selectCategory(catId, focusTab) {
+        state.activeCat = catId;
+        renderTabs();
+        renderTiles();
+        if (focusTab) {
+          const tab = document.getElementById(`tab-${catId}`);
+          if (tab) tab.focus();
+        }
+      }
+
+      function renderTabs() {
+        el.categoryTabs.innerHTML = '';
+        CATEGORIES.forEach((cat, index) => {
+          const selected = state.activeCat === cat.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = `tab-${cat.id}`;
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-controls', 'tileGrid');
+          btn.className = 'tab-btn' + (selected ? ' active' : '');
+          btn.setAttribute('aria-selected', String(selected));
+          btn.tabIndex = selected ? 0 : -1;
+          btn.textContent = `${cat.icon} ${state.lang === 'en' ? cat.en : cat.ko}`;
+          btn.addEventListener('click', () => selectCategory(cat.id, false));
+          btn.addEventListener('keydown', (ev) => {
+            let next = null;
+            if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % CATEGORIES.length;
+            else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index - 1 + CATEGORIES.length) % CATEGORIES.length;
+            else if (ev.key === 'Home') next = 0;
+            else if (ev.key === 'End') next = CATEGORIES.length - 1;
+            if (next === null) return;
+            ev.preventDefault();
+            selectCategory(CATEGORIES[next].id, true);
+          });
+          el.categoryTabs.appendChild(btn);
+        });
+        el.tileGrid.setAttribute('aria-labelledby', `tab-${state.activeCat}`);
+      }
+
+      function renderChips() {
+        el.chipContainer.innerHTML = '';
+        state.sentenceChips.forEach((chip, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.title = state.lang === 'en' ? 'Remove word' : '단어 제거';
+          btn.innerHTML = `<span>${escapeHtml(chip.emoji)}</span><span>${escapeHtml(getTileLabel(chip))}</span><span class="chip-x">✕</span>`;
+          btn.addEventListener('click', () => {
+            state.sentenceChips.splice(idx, 1);
+            renderChips();
+          });
+          el.chipContainer.appendChild(btn);
+        });
+      }
+
+      function renderTiles() {
+        const catObj = CATEGORIES.find(c => c.id === state.activeCat) || CATEGORIES[0];
+        const tiles = getAllTiles().filter(tile => tile.cat === state.activeCat);
+        el.tileGrid.innerHTML = '';
+
+        tiles.forEach(tile => {
+          const isCustom = state.customTiles.some(ct => ct.id === tile.id);
+          const card = document.createElement('div');
+          card.className = 'tile';
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
+          card.style.borderTopColor = catObj.color;
+          const label = getTileLabel(tile);
+          card.setAttribute('aria-label', label);
+
+          const emojiSpan = document.createElement('span');
+          emojiSpan.className = 'tile-emoji';
+          emojiSpan.setAttribute('aria-hidden', 'true');
+          emojiSpan.textContent = tile.emoji;
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'tile-label';
+          labelSpan.textContent = label;
+
+          card.appendChild(emojiSpan);
+          card.appendChild(labelSpan);
+
+          if (isCustom) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'tile-del';
+            delBtn.textContent = '✕';
+            delBtn.title = t('deleteTile');
+            delBtn.setAttribute('aria-label', `${t('deleteTile')}: ${label}`);
+            delBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              // 손이 떨리거나 잘못 눌러도 카드가 바로 사라지지 않도록 한 번 묻습니다.
+              if (!window.confirm(t('confirmDelete', { label }))) return;
+              state.customTiles = state.customTiles.filter(ct => ct.id !== tile.id);
+              state.sentenceChips = state.sentenceChips.filter(ch => ch.id !== tile.id);
+              renderChips();
+              saveState();
+              renderTiles();
+              showToast(t('toastDeleted'));
+            });
+            card.appendChild(delBtn);
+          }
+
+          const activateTile = () => {
+            state.sentenceChips.push(tile);
+            renderChips();
+            card.classList.add('speaking');
+            setTimeout(() => card.classList.remove('speaking'), 240);
+            if (state.autoSpeak) {
+              speakText(label);
+            }
+          };
+
+          card.addEventListener('click', activateTile);
+          card.addEventListener('keydown', (ev) => {
+            // 안쪽 삭제 버튼에서 누른 키는 카드 선택으로 처리하지 않습니다.
+            if (ev.target !== card) return;
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              activateTile();
+            }
+          });
+
+          el.tileGrid.appendChild(card);
+        });
+
+        // Add New Tile card at the end
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'tile tile-add';
+        addBtn.innerHTML = `<span class="tile-emoji" aria-hidden="true">＋</span><span class="tile-label">${escapeHtml(t('addCardTile'))}</span>`;
+        addBtn.addEventListener('click', () => {
+          el.inputCat.value = state.activeCat;
+          openModal('modalAdd', addBtn);
+        });
+        el.tileGrid.appendChild(addBtn);
+      }
+
+      function renderHistory() {
+        el.historyList.innerHTML = '';
+        if (state.history.length === 0) {
+          const span = document.createElement('span');
+          span.style.fontSize = '0.84rem';
+          span.style.color = 'var(--text-muted)';
+          span.textContent = t('historyEmpty');
+          el.historyList.appendChild(span);
+          return;
+        }
+        state.history.forEach(text => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'history-pill';
+          pill.textContent = `🔊 ${text}`;
+          pill.addEventListener('click', () => speakText(text));
+          el.historyList.appendChild(pill);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      const FOCUSABLE = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+      const returnFocus = {};
+
+      function focusablesIn(node) {
+        return Array.from(node.querySelectorAll(FOCUSABLE)).filter(n => !n.classList.contains('sr-only'));
+      }
+
+      function openModal(id, opener) {
+        const node = document.getElementById(id);
+        if (!node) return;
+        returnFocus[id] = opener || document.activeElement;
+        node.classList.add('open');
+        const items = focusablesIn(node);
+        const first = node.querySelector('input:not([type="hidden"])') || items[0];
+        if (first) setTimeout(() => first.focus(), 0);
+      }
+
+      function closeModal(id) {
+        const node = document.getElementById(id);
+        if (!node || !node.classList.contains('open')) return;
+        node.classList.remove('open');
+        const back = returnFocus[id];
+        delete returnFocus[id];
+        if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
+      }
+
+      function topOpenDialog() {
+        if (el.bigScreen.classList.contains('open')) return el.bigScreen;
+        const open = document.querySelectorAll('.overlay.open');
+        return open.length ? open[open.length - 1] : null;
+      }
+
+      function openBigScreen(text, isEmergency) {
+        if (!text) {
+          showToast(t('toastEmpty'));
+          return;
+        }
+        el.bigScreenText.textContent = text;
+        el.bigScreen.classList.toggle('emergency', Boolean(isEmergency));
+        returnFocus.bigScreen = document.activeElement;
+        el.bigScreen.classList.add('open');
+        setTimeout(() => el.btnBigClose.focus(), 0);
+        speakText(text);
+      }
+
+      function closeBigScreen() {
+        if (!el.bigScreen.classList.contains('open')) return;
+        el.bigScreen.classList.remove('open', 'emergency');
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+        }
+        const back = returnFocus.bigScreen;
+        delete returnFocus.bigScreen;
+        if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
+      }
+
+      function copyToClipboard(text) {
+        if (!text) {
+          showToast(t('toastEmpty'));
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(t('toastCopied')))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(t('toastCopied'));
+        } catch (e) {
+          // ignore
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Event Bindings
+      el.btnLang.addEventListener('click', () => {
+        state.lang = state.lang === 'ko' ? 'en' : 'ko';
+        saveState();
+        renderAll();
+      });
+
+      el.btnContrast.addEventListener('click', () => {
+        state.highContrast = !state.highContrast;
+        saveState();
+        applyThemeAndSize();
+      });
+
+      el.btnSize.addEventListener('click', () => {
+        state.largeTiles = !state.largeTiles;
+        saveState();
+        applyThemeAndSize();
+      });
+
+      el.btnSos.addEventListener('click', () => {
+        const msg = t('sosMsg');
+        pushHistory(msg);
+        openBigScreen(msg, true);
+      });
+
+      el.btnAddTile.addEventListener('click', () => {
+        el.inputCat.value = state.activeCat;
+        openModal('modalAdd', el.btnAddTile);
+      });
+
+      el.btnSpeak.addEventListener('click', () => {
+        const text = getCurrentSentence();
+        if (!text) {
+          showToast(t('toastEmpty'));
+          return;
+        }
+        speakText(text);
+        pushHistory(text);
+      });
+
+      el.customInput.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          const text = getCurrentSentence();
+          if (text) {
+            speakText(text);
+            pushHistory(text);
+          }
+        }
+      });
+
+      el.btnBigScreen.addEventListener('click', () => {
+        const text = getCurrentSentence();
+        if (!text) {
+          showToast(t('toastEmpty'));
+          return;
+        }
+        pushHistory(text);
+        openBigScreen(text, false);
+      });
+
+      el.btnBigSpeak.addEventListener('click', () => {
+        speakText(el.bigScreenText.textContent);
+      });
+
+      el.btnBigClose.addEventListener('click', closeBigScreen);
+
+      el.btnCopy.addEventListener('click', () => {
+        copyToClipboard(getCurrentSentence());
+      });
+
+      el.btnBackspace.addEventListener('click', () => {
+        if (el.customInput.value.length > 0) {
+          el.customInput.value = el.customInput.value.slice(0, -1);
+        } else if (state.sentenceChips.length > 0) {
+          state.sentenceChips.pop();
+          renderChips();
+        }
+      });
+
+      el.btnClear.addEventListener('click', () => {
+        state.sentenceChips = [];
+        el.customInput.value = '';
+        renderChips();
+      });
+
+      el.chkAutoSpeak.addEventListener('change', () => {
+        state.autoSpeak = el.chkAutoSpeak.checked;
+        saveState();
+      });
+
+      el.rateSlider.addEventListener('input', () => {
+        state.rate = Core.clampRate(el.rateSlider.value);
+        el.rateValue.textContent = state.rate.toFixed(1) + 'x';
+        saveState();
+      });
+
+      // Add Tile Form
+      el.formAddTile.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (state.customTiles.length >= Core.MAX_CUSTOM_TILES) {
+          showToast(t('toastTooMany', { max: Core.MAX_CUSTOM_TILES }));
+          return;
+        }
+        const tile = Core.sanitizeTile({
+          emoji: el.inputEmoji.value,
+          ko: el.inputKo.value,
+          en: el.inputEn.value,
+          cat: el.inputCat.value
+        }, 'u');
+        if (!tile) return;
+
+        state.customTiles.push(tile);
+        state.activeCat = tile.cat;
+        saveState();
+        el.inputKo.value = '';
+        el.inputEn.value = '';
+        el.inputEmoji.value = '⭐';
+        closeModal('modalAdd');
+        renderTabs();
+        renderTiles();
+        showToast(t('toastAdded'));
+      });
+
+      // Export / Import / Reset / About
+      el.btnExport.addEventListener('click', () => {
+        const payload = {
+          app: 'OpenVoice AAC',
+          version: Core.APP_VERSION,
+          license: 'MIT',
+          exportedAt: new Date().toISOString(),
+          customTiles: state.customTiles
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'openvoice-aac-board.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(t('toastExported'));
+      });
+
+      el.btnImportTrigger.addEventListener('click', () => {
+        el.fileImport.value = '';
+        el.fileImport.click();
+      });
+
+      el.fileImport.addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const result = Core.mergeImportedTiles(state.customTiles, parsed);
+            state.customTiles = result.tiles;
+            saveState();
+            renderTiles();
+            showToast(result.skipped
+              ? t('toastImportedCount', { added: result.added, skipped: result.skipped })
+              : t('toastImported'));
+          } catch (e) {
+            showToast(t('toastImportErr'));
+          }
+        };
+        if (file.size > 2 * 1024 * 1024) {
+          showToast(t('toastImportErr'));
+          return;
+        }
+        reader.onerror = () => showToast(t('toastImportErr'));
+        reader.readAsText(file);
+      });
+
+      el.btnReset.addEventListener('click', () => openModal('modalReset', el.btnReset));
+      el.btnConfirmReset.addEventListener('click', () => {
+        state.customTiles = [];
+        state.history = [];
+        state.sentenceChips = [];
+        el.customInput.value = '';
+        saveState();
+        closeModal('modalReset');
+        renderAll();
+        showToast(t('toastReset'));
+      });
+
+      el.btnAbout.addEventListener('click', () => openModal('modalAbout', el.btnAbout));
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      document.querySelectorAll('.overlay').forEach(overlay => {
+        overlay.addEventListener('click', (ev) => {
+          if (ev.target === overlay) closeModal(overlay.id);
+        });
+      });
+
+      document.addEventListener('keydown', (ev) => {
+        const dialog = topOpenDialog();
+        if (!dialog) return;
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          if (dialog === el.bigScreen) closeBigScreen();
+          else closeModal(dialog.id);
+          return;
+        }
+        // 대화 상자가 열려 있으면 Tab 포커스가 그 안에서만 돕니다.
+        if (ev.key === 'Tab') {
+          const items = focusablesIn(dialog);
+          if (!items.length) return;
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (ev.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            ev.preventDefault();
+            last.focus();
+          } else if (!ev.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      function renderAll() {
+        applyThemeAndSize();
+        renderStaticText();
+        renderTabs();
+        renderChips();
+        renderTiles();
+        renderHistory();
+      }
+
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

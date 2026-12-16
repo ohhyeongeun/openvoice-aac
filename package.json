@@ -1,0 +1,14 @@
+{
+  "name": "openvoice-aac",
+  "version": "1.1.0",
+  "private": true,
+  "description": "100% 오프라인 오픈소스 보완대체의사소통(AAC) 웹 앱",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
